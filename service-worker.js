@@ -1,51 +1,70 @@
-const CACHE_NAME = 'study-tracker-v1';
-const urlsToCache = [
+const CACHE_NAME = 'study-tracker-v3';
+const CORE_ASSETS = [
+  './',
   'index.html',
   'manifest.json',
   'icon-192.png',
-  'icon-512.png',
-  'https://cdn.jsdelivr.net/npm/chart.js'
+  'icon-512.png'
 ];
 
-// نصب Service Worker
+// نصب: پیشکش کردن فایلهای اصلی (اگر یکی نبود، کل نصب خراب نشود)
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('Opened cache');
-        return cache.addAll(urlsToCache);
-      })
-      .catch(err => console.error('Cache failed:', err))
+      .then(cache => Promise.all(
+        CORE_ASSETS.map(url =>
+          cache.add(url).catch(err => console.warn('cache add failed:', url, err))
+        )
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
-// فعال‌سازی Service Worker
+// فعالسازی: پاک کردن کشهای قدیمی و کنترل فوری صفحهها
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.map(key => (key !== CACHE_NAME ? caches.delete(key) : null))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-// دریافت داده‌ها
+// دریافت: برای HTML و ناوبری «شبکه اول» تا همیشه نسخهی جدید دیده شود
 self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const isHTML = req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').includes('text/html');
+
+  if (isHTML) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+    );
+    return;
+  }
+
+  // سایر فایلها: از کش، و در صورت نبودن از شبکه (و ذخیره در کش)
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        if (response) {
-          return response;
-        }
-        return fetch(event.request).catch(() => {
-          return caches.match('index.html');
-        });
-      })
-      .catch(err => console.error('Fetch failed:', err))
+    caches.match(req).then(cached => {
+      if (cached) return cached;
+      return fetch(req)
+        .then(res => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+    })
   );
 });
