@@ -2,7 +2,7 @@
   "name": "دفترچه مطالعه من",
   "short_name": "دفترچه مطالعه",
   "description": "دفترچه ثبت و پیگیری ساعات مطالعه روزانه",
-  "start_url": "study-tracker.html",
+  "start_url": "index.html",
   "display": "standalone",
   "background_color": "#667eea",
   "theme_color": "#667eea",
