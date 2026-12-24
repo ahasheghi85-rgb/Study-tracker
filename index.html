@@ -83,6 +83,8 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 .record-card.celebrating{animation:celebratePulse .7s ease 4}
 @keyframes celebratePulse{0%{transform:scale(1)}30%{transform:scale(1.09) rotate(-1.5deg)}60%{transform:scale(1.06) rotate(1.5deg)}100%{transform:scale(1)}}
 .confetti{position:fixed;top:-15px;width:10px;height:15px;z-index:9999;pointer-events:none;border-radius:2px;animation:confettiFall linear forwards}
+  .confetti.emoji{background:none;width:auto;height:15px;border-radius:0;font-size:26px;line-height:1}
+  
 @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:.85}}
 
 
@@ -534,16 +536,24 @@ function compareHtml(pct) {
 
 function launchConfetti() {
   var colors = ['#ffd700','#ff6b6b','#667eea','#4CAF50','#ff9800','#e91e63','#00bcd4'];
-  for (var i = 0; i < 45; i++) {
+    var emojis = ['🎉', '🎊', '🥳', '⭐', '✨', '🏆'];
+  for (var i = 0; i < 160; i++) {
     var c = document.createElement('div');
-    c.className = 'confetti';
+    if (i % 2 === 0) {
+      c.className = 'confetti emoji';
+      c.textContent = emojis[i % emojis.length];
+      c.style.fontSize = (20 + Math.random() * 20) + 'px';
+    } else {
+      c.className = 'confetti';
+      c.style.background = colors[i % colors.length];
+    }
     c.style.left = Math.random() * 100 + 'vw';
-    c.style.background = colors[i % colors.length];
     c.style.animationDuration = (2 + Math.random() * 2.5) + 's';
-    c.style.animationDelay = (Math.random() * 0.6) + 's';
+    c.style.animationDelay = (Math.random() * 0.8) + 's';
     document.body.appendChild(c);
-    (function (el) { setTimeout(function () { el.remove(); }, 5000); })(c);
+    (function (el) { setTimeout(function () { el.remove(); }, 6000); })(c);
   }
+
 }
 
 function updateRecordCard() {
