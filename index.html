@@ -66,6 +66,26 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 .new-record-banner{background:linear-gradient(135deg,#ff6b6b,#ee5a52);color:#fff;padding:15px 20px;border-radius:10px;text-align:center;margin-bottom:20px;font-size:18px;font-weight:bold;animation:bannerSlide .5s ease;box-shadow:0 4px 15px rgba(238,90,82,.4)}
 @keyframes bannerSlide{0%{transform:translateY(-50px);opacity:0}100%{transform:translateY(0);opacity:1}}
 
+  /* ============ استایل‌های رکورد و مقایسه ============ */
+.record-card{background:linear-gradient(135deg,#ffd700,#ffed4e);border:3px solid #ffd700;border-radius:15px;padding:20px;margin-bottom:20px;text-align:center;box-shadow:0 5px 20px rgba(255,215,0,.5);animation:recordPulse 2s infinite}
+@keyframes recordPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.record-title{font-size:18px;font-weight:bold;color:#8b4513;margin-bottom:10px}
+.record-value{font-size:28px;font-weight:bold;color:#ff6b35;margin:10px 0}
+.record-date{font-size:14px;color:#666;margin-top:8px}
+.record-compare{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.compare-line{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.65);font-weight:bold;transition:.3s}
+.compare-label{font-size:11px;color:#8b4513;opacity:.85;display:block;margin-bottom:3px;text-align:center}
+.compare-up{color:#2e7d32;font-size:17px}
+.compare-down{color:#c62828;font-size:17px}
+.compare-same{color:#888;font-size:15px}
+.new-record-banner{background:linear-gradient(135deg,#ff6b6b,#ee5a52);color:#fff;padding:15px 20px;border-radius:10px;text-align:center;margin-bottom:20px;font-size:18px;font-weight:bold;animation:bannerSlide .5s ease;box-shadow:0 4px 15px rgba(238,90,82,.4)}
+@keyframes bannerSlide{0%{transform:translateY(-50px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.record-card.celebrating{animation:celebratePulse .7s ease 4}
+@keyframes celebratePulse{0%{transform:scale(1)}30%{transform:scale(1.09) rotate(-1.5deg)}60%{transform:scale(1.06) rotate(1.5deg)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-15px;width:10px;height:15px;z-index:9999;pointer-events:none;border-radius:2px;animation:confettiFall linear forwards}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:.85}}
+
+
 </style>
 </head>
 <body>
@@ -80,6 +100,26 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
   <div class="record-title">🏆 رکورد شخصی تو</div>
   <div class="record-value" id="recordHours">۰ ساعت</div>
   <div class="record-date" id="recordDate"></div>
+</div>
+
+    <div id="newRecordBanner" class="new-record-banner" style="display:none">
+  🎉 رکورد جدید! 🎉<br>
+  <span id="newRecordDetails"></span>
+</div>
+<div id="recordCard" class="record-card" style="display:none">
+  <div class="record-title">🏆 رکورد شخصی تو</div>
+  <div class="record-value" id="recordHours">۰ ساعت</div>
+  <div class="record-date" id="recordDate"></div>
+  <div class="record-compare">
+    <div class="compare-line">
+      <span class="compare-label">📊 ساعت آخرین روز<br>نسبت به روز قبل</span>
+      <span id="compareDayVal">—</span>
+    </div>
+    <div class="compare-line">
+      <span class="compare-label">📈 میانگین کلی مطالعه<br>نسبت به میانگین قبلی</span>
+      <span id="compareAvgVal">—</span>
+    </div>
+  </div>
 </div>
 
     <p>پیشرفت خود را دنبال کنید و به اهدافتان برسید</p>
@@ -226,8 +266,10 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
     saveData();
     hoursEl.value = '';
     noteEl.value = '';
+    window.__justSaved = { date: date, hours: hours };
     updateUI();
   }
+
 
   function deleteRecord(id) {
     if (!window.confirm('آیا از حذف این رکورد مطمئن هستید؟')) return;
@@ -398,7 +440,9 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
   function updateUI() {
     try { updateStats(); } catch (e) { console.error('stats error', e); }
     try { displayHistory(); } catch (e) { console.error('history error', e); }
-    try { updateCharts(); } catch (e) { console.error('charts error', e); chartsUnavailable(); }
+    try { updateCharts(); } catch (e) { console.error('charts error', e); chartsUnavailable();
+     try { updateRecordCard(); } catch (e) { console.error('record error', e); }
+                                      
   }
 
   function setDefaultDate() {
@@ -464,6 +508,113 @@ function updateUIWithRecord() {
   updateUI();
   updateRecordCard();
 }
+  /* ============ رکورد شخصی و مقایسه ============ */
+function toFa(n) {
+  return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+}
+
+function dayNameFa(dateStr) {
+  var days = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'];
+  return days[new Date(dateStr + 'T12:00:00').getDay()];
+}
+
+function fmtHoursFa(h) {
+  var H = Math.floor(h), M = Math.round((h - H) * 60);
+  if (M === 60) { H++; M = 0; }
+  var s = '';
+  if (H > 0) s += toFa(H) + ' ساعت ';
+  if (M > 0) s += toFa(M) + ' دقیقه';
+  return s || '۰';
+}
+
+function pctChange(newV, oldV) {
+  if (!isFinite(oldV) || oldV === 0) return null;
+  return Math.round((newV - oldV) / oldV * 100);
+}
+
+function compareHtml(pct) {
+  if (pct === null) return '<span class="compare-same">—</span>';
+  if (pct > 0) return '<span class="compare-up">▲ ' + toFa(pct) + '٪ افزایش</span>';
+  if (pct < 0) return '<span class="compare-down">▼ ' + toFa(Math.abs(pct)) + '٪ کاهش</span>';
+  return '<span class="compare-same">➖ بدون تغییر</span>';
+}
+
+function launchConfetti() {
+  var colors = ['#ffd700','#ff6b6b','#667eea','#4CAF50','#ff9800','#e91e63','#00bcd4'];
+  for (var i = 0; i < 45; i++) {
+    var c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+    c.style.animationDelay = (Math.random() * 0.6) + 's';
+    document.body.appendChild(c);
+    (function (el) { setTimeout(function () { el.remove(); }, 5000); })(c);
+  }
+}
+
+function updateRecordCard() {
+  var card = document.getElementById('recordCard');
+  var banner = document.getElementById('newRecordBanner');
+  if (!card) return;
+
+  if (!studyData || studyData.length === 0) {
+    card.style.display = 'none';
+    if (banner) banner.style.display = 'none';
+    return;
+  }
+
+  // مرتب‌سازی بر اساس تاریخ (جدید به قدیم)
+  var sorted = studyData.slice().sort(function (a, b) {
+    return new Date(b.date) - new Date(a.date);
+  });
+
+  var best = sorted.reduce(function (p, c) { return c.hours > p.hours ? c : p; }, sorted[0]);
+  var last = sorted[0];
+  var prev = sorted[1] || null;
+  var just = window.__justSaved || null;
+
+  // رکورد شخصی
+  document.getElementById('recordHours').textContent = fmtHoursFa(best.hours);
+  document.getElementById('recordDate').textContent =
+    '📅 ' + formatPersianDate(best.date) + ' (' + dayNameFa(best.date) + ')';
+
+  // درصد ساعت آخرین روز نسبت به روز قبل
+  var dayPct = prev ? pctChange(last.hours, prev.hours) : null;
+  var dayEl = document.getElementById('compareDayVal');
+  if (dayEl) dayEl.innerHTML = compareHtml(dayPct);
+
+  // درصد میانگین کلی نسبت به میانگین قبلی (بدون آخرین رکورد)
+  var total = studyData.reduce(function (s, i) { return s + i.hours; }, 0);
+  var avg = total / studyData.length;
+  var avgBefore = prev ? (total - last.hours) / (studyData.length - 1) : null;
+  var avgPct = (avgBefore !== null) ? pctChange(avg, avgBefore) : null;
+  var avgEl = document.getElementById('compareAvgVal');
+  if (avgEl) avgEl.innerHTML = compareHtml(avgPct);
+
+  // بنر رکورد جدید — فقط وقتی همین الان رکورد زده شده
+  if (banner) {
+    if (just && best.date === just.date && Math.abs(best.hours - just.hours) < 0.001) {
+      document.getElementById('newRecordDetails').innerHTML =
+        'رکورد جدید: ' + fmtHoursFa(best.hours) + ' در ' + dayNameFa(best.date) + '!';
+      banner.style.display = 'block';
+      setTimeout(function () { banner.style.display = 'none'; }, 5000);
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  // جشن انیمیشنی وقتی ساعت آخرین روز از روز قبل بیشتره
+  card.classList.remove('celebrating');
+  if (just && prev && last.date === just.date && last.hours > prev.hours) {
+    launchConfetti();
+    card.classList.add('celebrating');
+  }
+  window.__justSaved = null;
+
+  card.style.display = 'block';
+}
+
 
   function init() {
     setDefaultDate();
