@@ -56,12 +56,32 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 .toast.error{background:#ff6b6b}
 @media(max-width:1024px){.main-content,.charts-section{grid-template-columns:1fr}}
 @media(max-width:768px){.stats-overview{grid-template-columns:1fr}.header h1{font-size:1.8em}}
+
+  /* ============ استایل‌های رکورد شخصی ============ */
+.record-card{background:linear-gradient(135deg,#ffd700,#ffed4e);border:3px solid #ffd700;border-radius:15px;padding:20px;margin-bottom:20px;text-align:center;box-shadow:0 5px 20px rgba(255,215,0,.5);animation:recordPulse 2s infinite}
+@keyframes recordPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.record-title{font-size:18px;font-weight:bold;color:#8b4513;margin-bottom:10px}
+.record-value{font-size:28px;font-weight:bold;color:#ff6b35;margin:10px 0}
+.record-date{font-size:14px;color:#666;margin-top:8px}
+.new-record-banner{background:linear-gradient(135deg,#ff6b6b,#ee5a52);color:#fff;padding:15px 20px;border-radius:10px;text-align:center;margin-bottom:20px;font-size:18px;font-weight:bold;animation:bannerSlide .5s ease;box-shadow:0 4px 15px rgba(238,90,82,.4)}
+@keyframes bannerSlide{0%{transform:translateY(-50px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
 </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
     <h1>📚 دفترچه مطالعه </h1>
+    <div id="newRecordBanner" class="new-record-banner" style="display:none">
+  🎉 رکورد جدید! 🎉<br>
+  <span id="newRecordDetails"></span>
+</div>
+<div id="recordCard" class="record-card" style="display:none">
+  <div class="record-title">🏆 رکورد شخصی تو</div>
+  <div class="record-value" id="recordHours">۰ ساعت</div>
+  <div class="record-date" id="recordDate"></div>
+</div>
+
     <p>پیشرفت خود را دنبال کنید و به اهدافتان برسید</p>
   </div>
 
@@ -391,6 +411,60 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
     }
   }
 
+  function calculatePersonalRecord() {
+  if (studyData.length === 0) return null;
+  return studyData.reduce(function(prev, current) {
+    return (prev.hours > current.hours) ? prev : current;
+  });
+}
+
+function formatHoursPersian(hours) {
+  var h = Math.floor(hours);
+  var m = Math.round((hours - h) * 60);
+  var hourText = h > 0 ? h + ' ساعت ' : '';
+  var minuteText = m > 0 ? m + ' دقیقه' : '';
+  return hourText + minuteText || '۰';
+}
+
+function getDayNamePersian(dateStr) {
+  var days = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'];
+  var date = new Date(dateStr + 'T12:00:00');
+  return days[date.getDay()];
+}
+
+function updateRecordCard() {
+  var record = calculatePersonalRecord();
+  var card = document.getElementById('recordCard');
+  var banner = document.getElementById('newRecordBanner');
+  
+  if (!record) {
+    card.style.display = 'none';
+    banner.style.display = 'none';
+    return;
+  }
+  
+  var now = new Date();
+  var recordDate = new Date(record.date + 'T00:00:00');
+  var hoursDiff = (now - recordDate) / (1000 * 60 * 60);
+  
+  if (hoursDiff < 24) {
+    var dayName = getDayNamePersian(record.date);
+    document.getElementById('newRecordDetails').innerHTML = 
+      'رکورد جدید: ' + formatHoursPersian(record.hours) + ' در ' + dayName + '!';
+    banner.style.display = 'block';
+    setTimeout(function() { banner.style.display = 'none'; }, 5000);
+  }
+  
+  card.style.display = 'block';
+  document.getElementById('recordHours').textContent = formatHoursPersian(record.hours);
+  document.getElementById('recordDate').textContent = '📅 ' + formatPersianDate(record.date) + ' (' + getDayNamePersian(record.date) + ')';
+}
+
+function updateUIWithRecord() {
+  updateUI();
+  updateRecordCard();
+}
+
   function init() {
     setDefaultDate();
 
@@ -407,7 +481,8 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
       if (e.key === 'Enter') addStudyRecord();
     });
 
-    updateUI();
+        updateUIWithRecord();
+    
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
@@ -418,9 +493,11 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
     }
   }
 
-  window.addStudyRecord = addStudyRecord;
+    window.addStudyRecord = addStudyRecord;
   window.deleteRecord = deleteRecord;
-  window.updateUI = updateUI;
+  window.updateUI = updateUIWithRecord;
+window.updateRecordCard = updateRecordCard;
+
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
