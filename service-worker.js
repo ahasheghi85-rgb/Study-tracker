@@ -1,4 +1,4 @@
-const CACHE_NAME = 'study-tracker-v9';
+const CACHE_NAME = 'study-tracker-v10';
 const CORE_ASSETS = [
   './',
   'index.html',
