@@ -93,15 +93,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 <div class="container">
   <div class="header">
     <h1>📚 دفترچه مطالعه </h1>
-    <div id="newRecordBanner" class="new-record-banner" style="display:none">
-  🎉 رکورد جدید! 🎉<br>
-  <span id="newRecordDetails"></span>
-</div>
-<div id="recordCard" class="record-card" style="display:none">
-  <div class="record-title">🏆 رکورد شخصی تو</div>
-  <div class="record-value" id="recordHours">۰ ساعت</div>
-  <div class="record-date" id="recordDate"></div>
-</div>
+    
 
     <div id="newRecordBanner" class="new-record-banner" style="display:none">
   🎉 رکورد جدید! 🎉<br>
@@ -507,8 +499,8 @@ function updateRecordCard() {
 
 function updateUIWithRecord() {
   updateUI();
-  updateRecordCard();
 }
+
   /* ============ رکورد شخصی و مقایسه ============ */
 function toFa(n) {
   return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
