@@ -85,24 +85,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 .confetti{position:fixed;top:-15px;width:10px;height:15px;z-index:9999;pointer-events:none;border-radius:2px;animation:confettiFall linear forwards}
 @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:.85}}
 
-/* ============ استایل‌های رکورد و مقایسه ============ */
-.record-card{background:linear-gradient(135deg,#ffd700,#ffed4e);border:3px solid #ffd700;border-radius:15px;padding:20px;margin-bottom:20px;text-align:center;box-shadow:0 5px 20px rgba(255,215,0,.5);animation:recordPulse 2s infinite}
-@keyframes recordPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
-.record-title{font-size:18px;font-weight:bold;color:#8b4513;margin-bottom:10px}
-.record-value{font-size:28px;font-weight:bold;color:#ff6b35;margin:10px 0}
-.record-date{font-size:14px;color:#666;margin-top:8px}
-.record-compare{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.compare-line{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.65);font-weight:bold;transition:.3s}
-.compare-label{font-size:11px;color:#8b4513;opacity:.85;display:block;margin-bottom:3px;text-align:center}
-.compare-up{color:#2e7d32;font-size:17px}
-.compare-down{color:#c62828;font-size:17px}
-.compare-same{color:#888;font-size:15px}
-.new-record-banner{background:linear-gradient(135deg,#ff6b6b,#ee5a52);color:#fff;padding:15px 20px;border-radius:10px;text-align:center;margin-bottom:20px;font-size:18px;font-weight:bold;animation:bannerSlide .5s ease;box-shadow:0 4px 15px rgba(238,90,82,.4)}
-@keyframes bannerSlide{0%{transform:translateY(-50px);opacity:0}100%{transform:translateY(0);opacity:1}}
-.record-card.celebrating{animation:celebratePulse .7s ease 4}
-@keyframes celebratePulse{0%{transform:scale(1)}30%{transform:scale(1.09) rotate(-1.5deg)}60%{transform:scale(1.06) rotate(1.5deg)}100%{transform:scale(1)}}
-.confetti{position:fixed;top:-15px;width:10px;height:15px;z-index:9999;pointer-events:none;border-radius:2px;animation:confettiFall linear forwards}
-@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:.85}}
+
 
 </style>
 </head>
