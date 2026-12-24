@@ -437,13 +437,13 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
     });
   }
 
-  function updateUI() {
+    function updateUI() {
     try { updateStats(); } catch (e) { console.error('stats error', e); }
     try { displayHistory(); } catch (e) { console.error('history error', e); }
-    try { updateCharts(); } catch (e) { console.error('charts error', e); chartsUnavailable();
-     try { updateRecordCard(); } catch (e) { console.error('record error', e); }
-                                      
+    try { updateCharts(); } catch (e) { console.error('charts error', e); chartsUnavailable(); }
+    try { updateRecordCard(); } catch (e) { console.error('record error', e); }
   }
+
 
   function setDefaultDate() {
     var el = document.getElementById('studyDate');
