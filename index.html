@@ -83,7 +83,8 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 .record-card.celebrating{animation:celebratePulse .7s ease 4}
 @keyframes celebratePulse{0%{transform:scale(1)}30%{transform:scale(1.09) rotate(-1.5deg)}60%{transform:scale(1.06) rotate(1.5deg)}100%{transform:scale(1)}}
 .confetti{position:fixed;top:-20px;z-index:9999;pointer-events:none;border-radius:1.5px;animation:confettiFall linear forwards;will-change:transform}
-@keyframes confettiFall{to{transform:translate3d(var(--drift,0px),110vh,0) rotate(var(--spin,720deg));opacity:.85}}
+@keyframes confettiFall{to{transform:perspective(700px) translate3d(var(--drift,0px),110vh,0) rotateX(var(--flipX,720deg)) rotateY(var(--flipY,360deg)) rotateZ(var(--spin,720deg));opacity:.85}}
+
 
 
 
@@ -534,24 +535,37 @@ function compareHtml(pct) {
 }
 
 function launchConfetti() {
-  var colors = ['#ffd700','#ffc107','#ff6b6b','#f06595','#845ef7','#5c7cfa','#22b8cf','#20c997','#4CAF50','#ff922b','#e64980','#ffffff'];
-  for (var i = 0; i < 400; i++) {
+/* ——— تنظیمات کاغذ رنگی ——— */
+var CONFETTI = {
+  count: 500,       // تعداد کاغذرنگیها
+  fallMin: 1.6,     // سریعترین زمان سقوط (ثانیه) — کمتر = تندتر
+  fallMax: 2.8,     // کندترین زمان سقوط (ثانیه)
+  spinMin: 360,     // کمترین سرعت چرخش (درجه در کل سقوط)
+  spinMax: 1080,    // بیشترین سرعت چرخش — بیشتر = تندتر
+  colors: ['#ffd700','#ffc107','#ff6b6b','#f06595','#845ef7','#5c7cfa','#22b8cf','#20c997','#4CAF50','#ff922b','#e64980','#ffffff']
+};
+/* ———————————————————————— */
+
+function launchConfetti() {
+  var o = CONFETTI;
+  for (var i = 0; i < o.count; i++) {
     var c = document.createElement('div');
-    var w = 5 + Math.random() * 7;   // عرض ۵ تا ۱۲ پیکسل
-    var h = 9 + Math.random() * 9;   // ارتفاع ۹ تا ۱۸ پیکسل
     c.className = 'confetti';
     c.style.left = Math.random() * 100 + 'vw';
-    c.style.width = w + 'px';
-    c.style.height = h + 'px';
-    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = (5 + Math.random() * 7) + 'px';
+    c.style.height = (9 + Math.random() * 9) + 'px';
+    c.style.background = o.colors[Math.floor(Math.random() * o.colors.length)];
     c.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
-    c.style.setProperty('--spin', (Math.random() * 720 + 360) * (Math.random() < 0.5 ? -1 : 1) + 'deg');
-    c.style.animationDuration = (2.2 + Math.random() * 2.6) + 's';
-    c.style.animationDelay = (Math.random() * 0.9) + 's';
+    c.style.setProperty('--flipX', (o.spinMin + Math.random() * (o.spinMax - o.spinMin)) * (Math.random() < 0.5 ? -1 : 1) + 'deg');
+    c.style.setProperty('--flipY', (o.spinMin + Math.random() * (o.spinMax - o.spinMin)) * (Math.random() < 0.5 ? -1 : 1) + 'deg');
+    c.style.setProperty('--spin',  (o.spinMin + Math.random() * (o.spinMax - o.spinMin)) * (Math.random() < 0.5 ? -1 : 1) + 'deg');
+    c.style.animationDuration = (o.fallMin + Math.random() * (o.fallMax - o.fallMin)) + 's';
+    c.style.animationDelay = (Math.random() * 0.6) + 's';
     document.body.appendChild(c);
     (function (el) { setTimeout(function () { el.remove(); }, 6500); })(c);
   }
 }
+
 
 
 function updateRecordCard() {
