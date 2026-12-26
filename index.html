@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>دفترچه مطالعه من</title>
-<meta name="theme-color" content="#667eea">
+<meta name="theme-color" content="#1a1a1a">
 <meta name="description" content="دفترچه ثبت و پیگیری ساعات مطالعه روزانه">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -86,6 +86,37 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 @keyframes confettiFall{to{transform:perspective(700px) translate3d(var(--drift,0px),110vh,0) rotateX(var(--flipX,720deg)) rotateY(var(--flipY,360deg)) rotateZ(var(--spin,720deg));opacity:.85}}
 
 
+  /* ====== پسزمینه سفید + همهچیز مشکی، بهجز رکورد شخصی که طلایی است ====== */
+  body{background:#fff!important;color:#111!important}
+  .container,.header{color:#111!important}
+  .header h1{color:#ffd700!important;text-shadow:0 2px 3px rgba(0,0,0,.6),0 0 2px #000!important}
+  .header p{color:#333!important;opacity:1!important}
+
+  .card,.chart-container,.history-section,.filter-section{background:#1a1a1a!important;color:#fff!important}
+  .input-section h2,.history-section h2,.chart-container h3{color:#ffd700!important}
+  .form-group label{color:#fff!important}
+  .form-group input,.form-group textarea{background:#2a2a2a!important;color:#fff!important;border:2px solid #444!important}
+  .form-group input:focus,.form-group textarea:focus{border-color:#ffd700!important;box-shadow:0 0 0 3px rgba(255,215,0,.15)!important}
+
+  .filter-btn{background:#2a2a2a!important;color:#ffd700!important;border:2px solid #ffd700!important}
+  .filter-btn.active{background:#ffd700!important;color:#111!important;border-color:#ffd700!important}
+
+  .history-item{background:#2a2a2a!important;border-right:4px solid #ffd700!important;color:#fff!important}
+  .history-item-date,.history-item-hours{color:#ffd700!important}
+  .history-item-note{color:#aaa!important}
+  .empty-state,.charts-error{color:#999!important}
+
+  .stat-card{background:#1a1a1a!important;color:#fff!important;border:2px solid #ffd700!important}
+  .stat-card h3{color:#ffd700!important}
+  .btn-primary{background:#1a1a1a!important;color:#ffd700!important;border:2px solid #ffd700!important}
+
+  /* رکورد شخصی: طلایی میماند */
+  .record-card{background:linear-gradient(135deg,#ffd700,#ffed4e)!important;border:3px solid #ffd700!important}
+  .record-title{color:#8b4513!important}
+  .record-value{color:#ff6b35!important}
+  .record-date{color:#666!important}
+  .compare-line{background:rgba(255,255,255,.65)!important;color:#333!important}
+  .compare-label{color:#8b4513!important}
 
 
 
